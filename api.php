@@ -4,6 +4,7 @@ header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
 const VALID_COLUMNS = ['demonstracao','escopo','proposta','contrato'];
 function respond(array $data,int $status=200):never{http_response_code($status);echo json_encode($data,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES);exit;}
+function safe_cut(string $value,int $limit):string{if(function_exists('mb_substr'))return mb_substr($value,0,$limit);preg_match_all('/./us',$value,$m);return implode('',array_slice($m[0]??str_split($value),0,$limit));}
 function supabase_call(string $path,string $method,string $token,?array $body=null):array{
  $base=rtrim((string)getenv('SUPABASE_URL'),'/');$key=(string)getenv('SUPABASE_PUBLISHABLE_KEY');
  if($base===''||$key==='')respond(['error'=>'Banco de dados não configurado no servidor.'],500);
@@ -32,7 +33,7 @@ if($action==='save'){
  $title=trim((string)($input['title']??''));$column=(string)($input['column']??'demonstracao');
  if($title==='')respond(['error'=>'Informe um título.'],422);
  if(!in_array($column,VALID_COLUMNS,true))respond(['error'=>'Etapa inválida.'],422);
- $body=['title'=>mb_substr($title,0,100),'description'=>mb_substr(trim((string)($input['description']??'')),0,600),'owner'=>mb_substr(trim((string)($input['owner']??'')),0,80),'stage'=>$column,'updated_at'=>date(DATE_ATOM)];
+ $body=['title'=>safe_cut($title,100),'description'=>safe_cut(trim((string)($input['description']??'')),600),'owner'=>safe_cut(trim((string)($input['owner']??'')),80),'stage'=>$column,'updated_at'=>date(DATE_ATOM)];
  $id=trim((string)($input['id']??''));
  if($id!=='')$rows=supabase_call('/rest/v1/cip_kanban_cards?id=eq.'.rawurlencode($id),'PATCH',$token,$body);
  else $rows=supabase_call('/rest/v1/cip_kanban_cards','POST',$token,$body);
