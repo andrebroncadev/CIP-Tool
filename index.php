@@ -1,60 +1,13 @@
 <?php
-// SIG CIP — painel de fluxo e acesso ao gerador de documentos.
-$supabaseUrl = getenv('SUPABASE_URL') ?: '';
-$supabaseKey = getenv('SUPABASE_PUBLISHABLE_KEY') ?: '';
-$columns = [
-  ['id'=>'demonstracao','title'=>'Demonstração','tone'=>'violet'],
-  ['id'=>'escopo','title'=>'Levantamento de escopo','tone'=>'blue'],
-  ['id'=>'proposta','title'=>'Proposta','tone'=>'amber'],
-  ['id'=>'contrato','title'=>'Contrato','tone'=>'green'],
-];
-?><!doctype html>
-<html lang="pt-BR">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#5d45bd"><title>SIG CIP | Painel de fluxo</title>
-<link rel="stylesheet" href="assets/app.css">
-</head>
-<body>
-<div class="auth-screen" id="authScreen">
- <section class="auth-card">
-  <a class="brand auth-brand" href="index.php"><span class="brand-mark">C</span><span class="brand-name">SIG <b>CIP</b><small>Gestão de processos</small></span></a>
-  <div class="eyebrow">FATEC SÃO SEBASTIÃO · PROJETO INTEGRADOR</div>
-  <h1>Acesse seu espaço</h1><p>Entre com seu e-mail institucional ou crie uma conta para acessar o painel.</p>
-  <form id="authForm">
-   <label>E-mail<input id="authEmail" type="email" autocomplete="username" required placeholder="seu@email.com"></label>
-   <label>Senha<input id="authPassword" type="password" autocomplete="current-password" minlength="6" required placeholder="Mínimo de 6 caracteres"></label>
-   <div class="auth-buttons"><button class="primary-btn" id="loginBtn" type="submit">Entrar</button><button class="soft-btn" id="signupBtn" type="button">Criar conta</button></div>
-   <p class="auth-message" id="authMessage" role="status"></p>
-  </form>
- </section>
-</div>
-<div class="shell hidden" id="appShell">
-  <aside class="sidebar" id="sidebar">
-    <a class="brand" href="index.php" aria-label="SIG CIP início"><span class="brand-mark">C</span><span class="brand-name">SIG <b>CIP</b><small>Gestão de processos</small></span></a>
-    <div class="side-label">WORKSPACE</div>
-    <a class="side-link active" href="index.php"><span>▦</span><span>Painel de fluxo</span></a>
-    <a class="side-link" href="docs.php"><span>▤</span><span>Documentos oficiais</span></a>
-    <div class="side-bottom"><div class="side-label">PROJETO INTEGRADOR</div><div class="side-note">FATEC São Sebastião<br>Projeto Integrador II · 2026/2</div><div class="profile"><span class="avatar">PI</span><span><b>Equipe do PI</b><small>Área de trabalho</small></span></div></div>
-  </aside>
-  <main class="main">
-    <header class="topbar"><button class="mobile-menu" id="menuBtn" aria-label="Abrir menu">☰</button><div class="crumb">Workspace <span>/</span> <b>Painel de fluxo</b></div><div class="top-actions"><span class="status-dot"></span><span class="online-label">Dados salvos no Supabase</span><span class="user-email" id="userEmail"></span><a class="top-doc-link" href="docs.php">Abrir documentos ↗</a><button class="soft-btn" id="logoutBtn" type="button">Sair</button></div></header>
-    <section class="content">
-      <div class="page-heading"><div><div class="eyebrow">CENTRO INTEGRADO PROFISSIONALIZANTE</div><h1>Fluxo de processos</h1><p>Acompanhe os registros por etapa. Arraste os cartões entre as colunas para atualizar o andamento.</p></div><button class="primary-btn" id="newCardBtn">＋ Novo cartão</button></div>
-      <div class="toolbar"><div class="search-wrap"><span>⌕</span><input id="searchInput" type="search" placeholder="Buscar por título, responsável ou descrição..."></div><div class="toolbar-right"><select id="ownerFilter" aria-label="Filtrar responsável"><option value="">Todos os responsáveis</option></select><button class="soft-btn" id="refreshBtn">↻ Atualizar</button></div></div>
-      <div class="board-meta"><span id="countLabel">0 registros</span><span class="board-hint"> <span class="legend-dot"></span> Arraste para mudar de etapa</span></div>
-      <div class="board" id="board">
-      <?php foreach($columns as $c): ?>
-        <section class="column" data-column="<?=htmlspecialchars($c['id'])?>"><header class="column-head"><div><span class="column-indicator <?=$c['tone']?>"></span><h2><?=htmlspecialchars($c['title'])?></h2></div><span class="column-count" data-count="<?=$c['id']?>">0</span></header><div class="card-list" data-dropzone="<?=$c['id']?>"><div class="empty-state">Nenhum cartão nesta etapa</div></div><button class="add-inline" data-add="<?=$c['id']?>">＋ Adicionar cartão</button></section>
-      <?php endforeach; ?>
-      </div>
-      <footer class="footer-note">SIG CIP · Protótipo de organização do Projeto Integrador · <span>As informações são armazenadas no banco de dados Supabase.</span></footer>
-    </section>
-  </main>
-</div>
-<dialog id="cardDialog" class="modal"><form id="cardForm" method="dialog"><div class="modal-head"><div><div class="eyebrow">REGISTRO DO FLUXO</div><h2 id="modalTitle">Novo cartão</h2></div><button type="button" class="close-btn" id="closeModal" aria-label="Fechar">×</button></div><input type="hidden" id="cardId"><label>Título <input id="cardTitle" maxlength="100" required placeholder="Ex.: Reunião de alinhamento"></label><label>Descrição <textarea id="cardDescription" rows="3" maxlength="600" placeholder="Detalhes ou próximos passos"></textarea></label><div class="form-row"><label>Responsável <input id="cardOwner" maxlength="80" placeholder="Nome"></label><label>Etapa <select id="cardColumn"><option value="demonstracao">Demonstração</option><option value="escopo">Levantamento de escopo</option><option value="proposta">Proposta</option><option value="contrato">Contrato</option></select></label></div><div class="modal-actions"><button type="button" class="danger-btn hidden" id="deleteBtn">Excluir</button><span class="spacer"></span><button type="button" class="soft-btn" id="cancelBtn">Cancelar</button><button type="submit" class="primary-btn">Salvar cartão</button></div></form></dialog>
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script>window.CIP_CONFIG = <?= json_encode(['url'=>$supabaseUrl,'key'=>$supabaseKey], JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_UNESCAPED_SLASHES) ?>;</script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="assets/app.js" defer></script>
-</body></html>
+$url=getenv('SUPABASE_URL')?:'';$key=getenv('SUPABASE_PUBLISHABLE_KEY')?:'';
+?><!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#155b91"><title>CIP · Gestão</title><link rel="stylesheet" href="assets/app.css"></head><body>
+<div class="auth-screen" id="authScreen"><section class="auth-card"><div class="brand auth-brand"><span class="brand-mark">CIP</span><span>Centro Integrado Profissionalizante</span></div><h1>Acessar sistema</h1><p>Entre com sua conta para acompanhar os registros e atividades.</p><form id="authForm"><label>E-mail<input id="authEmail" type="email" required autocomplete="username" placeholder="seu@email.com"></label><label>Senha<input id="authPassword" type="password" required minlength="6" autocomplete="current-password" placeholder="Sua senha"></label><div class="auth-buttons"><button class="primary-btn" id="loginBtn">Entrar</button><button class="soft-btn" id="signupBtn" type="button">Criar conta</button></div><p class="auth-message" id="authMessage" role="status"></p></form></section></div>
+<div class="shell hidden" id="appShell"><aside class="sidebar" id="sidebar"><a class="brand"><span class="brand-mark">CIP</span><span>CIP<small>Gestão institucional</small></span></a><div class="side-label">ÁREA DE TRABALHO</div><nav class="nav"><button class="side-link active" data-page="dashboard"><span>▦</span>Visão geral</button><button class="side-link" data-page="responses"><span>▤</span>Respostas</button><button class="side-link" data-page="workflow"><span>▥</span>Acompanhamento</button><button class="side-link hidden" id="docsNav"><span>▧</span>Documentos</button></nav><div class="side-bottom"><div class="profile"><span class="avatar" id="userAvatar">C</span><span><b id="userEmail">Usuário</b><small id="userRole">Equipe</small></span></div><button class="soft-btn logout" id="logoutBtn">Sair da conta</button></div></aside>
+<main class="main"><header class="topbar"><button class="mobile-menu" id="menuBtn">☰</button><div><div class="eyebrow">CENTRO INTEGRADO PROFISSIONALIZANTE</div><h1 id="pageTitle">Visão geral</h1><p id="pageSubtitle">Resumo dos registros e do andamento do projeto.</p></div><div class="top-actions"><span class="online"><i></i>Conectado</span><button class="soft-btn" id="refreshBtn">↻ Atualizar</button><button class="primary-btn hidden" id="newCardBtn">＋ Novo item</button></div></header>
+<section id="dashboardPage"><div class="kpis"><article class="kpi" data-goto="responses"><span>Respostas registradas</span><strong id="kpiResponses">—</strong><small>Formulário institucional</small></article><article class="kpi" data-goto="workflow"><span>Itens acompanhados</span><strong id="kpiCards">—</strong><small>Em todas as etapas</small></article><article class="kpi" data-goto="workflow"><span>Em andamento</span><strong id="kpiActive">—</strong><small>Antes da etapa final</small></article><article class="kpi" data-goto="responses"><span>Pessoas respondentes</span><strong id="kpiPeople">—</strong><small>Nomes distintos</small></article></div><div class="dash-grid"><section class="panel"><div class="panel-head"><h2>Itens por etapa</h2><button class="text-btn" data-goto="workflow">Ver acompanhamento →</button></div><div id="stageChart" class="bars"></div></section><section class="panel"><div class="panel-head"><h2>Situação das respostas</h2><button class="text-btn" data-goto="responses">Ver respostas →</button></div><div id="responseChart" class="bars"></div></section></div><section class="panel"><div class="panel-head"><h2>Respostas recentes</h2><button class="text-btn" data-goto="responses">Ver todas →</button></div><div id="recentList" class="recent-list"><p class="empty">Carregando...</p></div></section></section>
+<section id="responsesPage" class="hidden"><section class="panel"><div class="panel-head wrap"><div><h2>Respostas do formulário</h2><p>Selecione um registro para consultar todas as respostas.</p></div><input class="search" id="responseSearch" placeholder="Buscar por nome ou situação"></div><div class="table-wrap"><table><thead><tr><th>Respondente</th><th>Função</th><th>Data</th><th>Situação</th><th>Versão</th></tr></thead><tbody id="responsesTable"></tbody></table></div><p id="responsesEmpty" class="empty hidden">Nenhuma resposta encontrada.</p></section></section>
+<section id="workflowPage" class="hidden"><section class="panel"><div class="panel-head"><div><h2>Acompanhamento</h2><p>Registros organizados por etapa do processo.</p></div><button class="primary-btn" id="newCardBtn2">＋ Novo item</button></div><div class="kanban" id="kanban"></div></section></section>
+<section id="adminPage" class="hidden"><section class="panel"><h2>Documentos administrativos</h2><p>Área restrita ao administrador.</p><button class="primary-btn" id="openDocsBtn">Abrir gerador de documentos</button></section></section>
+</main></div>
+<dialog id="detailDialog" class="modal"><div class="modal-head"><h2 id="detailTitle">Detalhes</h2><button class="close-btn" id="closeDetail">×</button></div><div id="detailBody"></div><div class="modal-actions" id="detailActions"></div></dialog><dialog id="cardDialog" class="modal"><form id="cardForm"><div class="modal-head"><h2 id="cardModalTitle">Novo item</h2><button type="button" class="close-btn" id="closeCard">×</button></div><input type="hidden" id="cardId"><label>Título<input id="cardTitle" maxlength="100" required></label><label>Descrição<textarea id="cardDescription" rows="3" maxlength="600"></textarea></label><div class="form-row"><label>Responsável<input id="cardOwner" maxlength="80"></label><label>Etapa<select id="cardStage"><option value="demonstracao">Demonstração</option><option value="escopo">Levantamento de escopo</option><option value="proposta">Proposta</option><option value="contrato">Contrato</option></select></label></div><div class="modal-actions"><button type="button" class="danger-btn hidden" id="deleteCard">Excluir</button><span class="spacer"></span><button type="button" class="soft-btn" id="cancelCard">Cancelar</button><button class="primary-btn">Salvar</button></div><p id="cardError" class="auth-message"></p></form></dialog><div id="toast" class="toast"></div>
+<script>window.CIP_CONFIG=<?=json_encode(['url'=>$url,'key'=>$key,'adminEmail'=>'andrebronca@gmail.com'],JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_UNESCAPED_SLASHES)?>;</script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="assets/app.js" defer></script></body></html>
