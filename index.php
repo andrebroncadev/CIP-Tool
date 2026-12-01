@@ -48,7 +48,7 @@ $columns = [
         <section class="column" data-column="<?=htmlspecialchars($c['id'])?>"><header class="column-head"><div><span class="column-indicator <?=$c['tone']?>"></span><h2><?=htmlspecialchars($c['title'])?></h2></div><span class="column-count" data-count="<?=$c['id']?>">0</span></header><div class="card-list" data-dropzone="<?=$c['id']?>"><div class="empty-state">Nenhum cartão nesta etapa</div></div><button class="add-inline" data-add="<?=$c['id']?>">＋ Adicionar cartão</button></section>
       <?php endforeach; ?>
       </div>
-      <footer class="footer-note">SIG CIP · Protótipo de organização do Projeto Integrador · <span>As informações são armazenadas no próprio servidor.</span></footer>
+      <footer class="footer-note">SIG CIP · Protótipo de organização do Projeto Integrador · <span>As informações são armazenadas no banco de dados Supabase.</span></footer>
     </section>
   </main>
 </div>
