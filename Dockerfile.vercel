@@ -1,6 +1,10 @@
-FROM dunglas/frankenphp:1-php8.4-alpine
-WORKDIR /app/public
+FROM dunglas/frankenphp:1-php8.4-alpine AS base
+WORKDIR /app
+RUN cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini"
+
+FROM base AS runtime
+COPY Caddyfile /etc/caddy/Caddyfile
 COPY . /app/public/
-ENV SERVER_NAME=:80
+ENV PORT=80
 EXPOSE 80
-CMD ["frankenphp", "php-server", "--root", "/app/public", "--listen", ":80"]
+CMD ["frankenphp", "run", "--config", "/etc/caddy/Caddyfile"]
