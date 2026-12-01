@@ -1,7 +1,1 @@
-Options -Indexes
-DirectoryIndex index.php
-<FilesMatch "^(api\.php|docs\.php)$">
-  <IfModule mod_headers.c>
-    Header set X-Content-Type-Options "nosniff"
-  </IfModule>
-</FilesMatch>
+Require all denied
