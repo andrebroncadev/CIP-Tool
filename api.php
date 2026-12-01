@@ -16,7 +16,8 @@ function supabase_call(string $path,string $method,string $token,?array $body=nu
  if($status<200||$status>=300){$message=is_array($data)?($data['message']??$data['error_description']??$data['hint']??'Falha no banco de dados.'):'Falha no banco de dados.';respond(['error'=>$message],$status?:502);}
  return is_array($data)?$data:[];
 }
-$auth=$_SERVER['HTTP_AUTHORIZATION']??'';
+$auth=$_SERVER['HTTP_AUTHORIZATION']??$_SERVER['REDIRECT_HTTP_AUTHORIZATION']??'';
+if($auth===''&&function_exists('getallheaders')){$headers=getallheaders();$auth=$headers['Authorization']??$headers['authorization']??'';}
 if(!preg_match('/^Bearer\s+(.+)$/i',$auth,$match))respond(['error'=>'Sessão ausente. Entre novamente.'],401);
 $token=trim($match[1]);$method=$_SERVER['REQUEST_METHOD']??'GET';
 $base='/rest/v1/cip_kanban_cards?select=*&order=created_at.asc';
